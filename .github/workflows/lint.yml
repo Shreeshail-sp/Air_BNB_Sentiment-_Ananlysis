@@ -1,0 +1,43 @@
+name: Python Lint & Smoke Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+      - '.github/workflows/lint.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff
+          pip install -r requirements.txt
+
+      - name: Lint with ruff
+        run: ruff check Analyze.py visualize.py --output-format=github
+
+      - name: Syntax check
+        run: |
+          python -m py_compile Analyze.py
+          python -m py_compile visualize.py
+
+      - name: Smoke test (help message)
+        run: python Analyze.py --help

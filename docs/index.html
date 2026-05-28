@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Airbnb Sentiment Analysis — interactive dashboard exploring review-level sentiment across Airbnb listings using NLTK VADER + POS-tagged feature extraction." />
+    <meta name="author" content="Shreeshail Shivppa Padadali" />
+
+    <meta property="og:title" content="Airbnb Sentiment Analysis Dashboard" />
+    <meta property="og:description" content="An end-to-end NLP pipeline that ranks Airbnb listings by review sentiment and extracts the features reviewers love and hate." />
+    <meta property="og:type" content="website" />
+
+    <title>Airbnb Sentiment Analysis · Dashboard</title>
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90' font-family='Arial' font-weight='bold' fill='%23ec4899'%3EA%3C/text%3E%3C/svg%3E" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-brand">
+                <i class="fas fa-chart-line"></i>
+                <span>Airbnb<span class="brand-accent">.Sentiment</span></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#overview" class="nav-link">Overview</a></li>
+                <li><a href="#rankings" class="nav-link">Rankings</a></li>
+                <li><a href="#distribution" class="nav-link">Distribution</a></li>
+                <li><a href="#features" class="nav-link">Features</a></li>
+                <li><a href="#methodology" class="nav-link">Methodology</a></li>
+            </ul>
+            <a href="https://github.com/Shreeshail-sp/Air_BNB_Sentiment-_Ananlysis" target="_blank" rel="noopener" class="github-btn">
+                <i class="fab fa-github"></i> Code
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero">
+        <div class="container">
+            <div class="hero-badge">
+                <span class="status-dot"></span>
+                Powered by NLTK VADER + POS-tagged feature extraction
+            </div>
+            <h1 class="hero-title">
+                Which Airbnb listings <span class="gradient-text">delight</span>
+                <br />
+                their guests, and which <span class="gradient-text-warm">disappoint</span>?
+            </h1>
+            <p class="hero-subtitle">
+                An end-to-end NLP pipeline that ingests thousands of Airbnb reviews,
+                scores each one with VADER sentiment analysis, and extracts the
+                <strong>specific features</strong> guests rave about &mdash; or complain about.
+            </p>
+
+            <div class="hero-cta">
+                <a href="#rankings" class="btn btn-primary">
+                    <i class="fas fa-trophy"></i> Explore Rankings
+                </a>
+                <a href="#methodology" class="btn btn-ghost">
+                    <i class="fas fa-cogs"></i> How it Works
+                </a>
+            </div>
+
+            <div class="hero-meta">
+                <span><i class="fab fa-python"></i> Python</span>
+                <span><i class="fas fa-brain"></i> NLTK</span>
+                <span><i class="fas fa-chart-bar"></i> Plotly</span>
+                <span><i class="fas fa-database"></i> Inside Airbnb</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- OVERVIEW / KPIs -->
+    <section class="section" id="overview">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">01 / Overview</span>
+                <h2 class="section-title">At a <span class="gradient-text">Glance</span></h2>
+                <p class="section-subtitle">Aggregated metrics across the analyzed corpus</p>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card glass-card">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="kpi-value" id="kpi-listings">&mdash;</div>
+                    <div class="kpi-label">Listings Analyzed</div>
+                </div>
+                <div class="kpi-card glass-card">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #06b6d4, #22d3ee);">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="kpi-value" id="kpi-reviews">&mdash;</div>
+                    <div class="kpi-label">Total Reviews</div>
+                </div>
+                <div class="kpi-card glass-card">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #10b981, #34d399);">
+                        <i class="fas fa-smile-beam"></i>
+                    </div>
+                    <div class="kpi-value" id="kpi-avg-sentiment">&mdash;</div>
+                    <div class="kpi-label">Avg Sentiment</div>
+                </div>
+                <div class="kpi-card glass-card">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #ec4899, #f472b6);">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="kpi-value" id="kpi-positive-pct">&mdash;</div>
+                    <div class="kpi-label">Positive Listings</div>
+                </div>
+            </div>
+
+            <p class="data-stamp">
+                <i class="fas fa-clock"></i>
+                Last updated: <span id="generated-at">&mdash;</span>
+                <span class="separator">&middot;</span>
+                Data source:
+                <a href="http://insideairbnb.com/get-the-data.html" target="_blank" rel="noopener">
+                    insideairbnb.com
+                </a>
+            </p>
+        </div>
+    </section>
+
+    <!-- RANKINGS -->
+    <section class="section section-alt" id="rankings">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">02 / Rankings</span>
+                <h2 class="section-title">Listings <span class="gradient-text">Ranked</span></h2>
+                <p class="section-subtitle">Sort, search, and explore every analyzed listing</p>
+            </div>
+
+            <div class="podium">
+                <div class="podium-card podium-2 glass-card" id="podium-2"></div>
+                <div class="podium-card podium-1 glass-card" id="podium-1"></div>
+                <div class="podium-card podium-3 glass-card" id="podium-3"></div>
+            </div>
+
+            <div class="table-controls glass-card">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search listing ID..." />
+                </div>
+                <div class="filter-wrap">
+                    <label>
+                        Filter:
+                        <select id="filterSelect">
+                            <option value="all">All listings</option>
+                            <option value="positive">Positive only</option>
+                            <option value="negative">Negative only</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="sort-info">
+                    Showing <span id="visibleCount">0</span> of <span id="totalCount">0</span>
+                </div>
+            </div>
+
+            <div class="table-wrap glass-card">
+                <table class="rankings-table" id="rankingsTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-key="rank">#</th>
+                            <th class="sortable" data-key="listing_id">Listing ID</th>
+                            <th class="sortable" data-key="sentiment_score">Sentiment Score</th>
+                            <th class="sortable" data-key="review_count">Reviews</th>
+                            <th>Sentiment Bar</th>
+                            <th>Top Positive Features</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingsBody">
+                        <tr><td colspan="6" class="loading">Loading data&hellip;</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- DISTRIBUTION -->
+    <section class="section" id="distribution">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">03 / Distribution</span>
+                <h2 class="section-title">Sentiment <span class="gradient-text">Distribution</span></h2>
+                <p class="section-subtitle">How sentiment scores are spread across listings</p>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-card glass-card">
+                    <h3>Histogram of Sentiment Scores</h3>
+                    <p class="chart-desc">
+                        Each bar represents the count of listings whose average review
+                        sentiment falls in that range.
+                    </p>
+                    <canvas id="histogramChart"></canvas>
+                </div>
+
+                <div class="chart-card glass-card">
+                    <h3>Top 15 vs Bottom 15</h3>
+                    <p class="chart-desc">
+                        The most positively and most negatively reviewed listings side by side.
+                    </p>
+                    <canvas id="topBottomChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURE INSIGHTS -->
+    <section class="section section-alt" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">04 / Features</span>
+                <h2 class="section-title">What Guests <span class="gradient-text">Talk About</span></h2>
+                <p class="section-subtitle">
+                    POS-tagged noun phrases extracted from reviews, classified by sentiment polarity
+                </p>
+            </div>
+
+            <div class="reports-grid">
+                <a href="reports/positive_wordcloud_interactive.html" target="_blank" rel="noopener" class="report-card glass-card report-positive">
+                    <div class="report-icon"><i class="fas fa-thumbs-up"></i></div>
+                    <h3>Positive Features</h3>
+                    <p>Most-mentioned nouns guests describe positively &mdash; "great location", "clean apartment", "kind host"...</p>
+                    <span class="report-link">Open interactive chart <i class="fas fa-arrow-right"></i></span>
+                </a>
+
+                <a href="reports/negative_wordcloud_interactive.html" target="_blank" rel="noopener" class="report-card glass-card report-negative">
+                    <div class="report-icon"><i class="fas fa-thumbs-down"></i></div>
+                    <h3>Negative Features</h3>
+                    <p>Most-mentioned nouns guests complained about &mdash; gives owners actionable insights into pain points.</p>
+                    <span class="report-link">Open interactive chart <i class="fas fa-arrow-right"></i></span>
+                </a>
+
+                <a href="reports/length_sentiment.html" target="_blank" rel="noopener" class="report-card glass-card report-neutral">
+                    <div class="report-icon"><i class="fas fa-text-height"></i></div>
+                    <h3>Length vs Sentiment</h3>
+                    <p>Do longer reviews skew more positive or more negative? An exploratory look at review verbosity.</p>
+                    <span class="report-link">Open interactive chart <i class="fas fa-arrow-right"></i></span>
+                </a>
+
+                <a href="reports/emoji_analysis.html" target="_blank" rel="noopener" class="report-card glass-card report-fun">
+                    <div class="report-icon"><i class="fas fa-smile"></i></div>
+                    <h3>Emoji Analysis</h3>
+                    <p>The top 20 emojis used across all reviews. Surprisingly informative for sentiment signals.</p>
+                    <span class="report-link">Open interactive chart <i class="fas fa-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- METHODOLOGY -->
+    <section class="section" id="methodology">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow">05 / Methodology</span>
+                <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
+                <p class="section-subtitle">A four-stage NLP pipeline, end to end</p>
+            </div>
+
+            <div class="pipeline">
+                <div class="pipeline-step glass-card">
+                    <div class="pipeline-num">01</div>
+                    <h3><i class="fas fa-broom"></i> Cleaning &amp; Language Detection</h3>
+                    <p>
+                        Drop nulls, normalize whitespace, and use
+                        <code>langdetect</code> to keep only English-language
+                        reviews so VADER (which is trained on English text)
+                        produces meaningful scores.
+                    </p>
+                </div>
+
+                <div class="pipeline-step glass-card">
+                    <div class="pipeline-num">02</div>
+                    <h3><i class="fas fa-balance-scale"></i> VADER Sentiment Scoring</h3>
+                    <p>
+                        Each review is run through NLTK's VADER lexicon &mdash;
+                        purpose-built for social-media-style text. The compound
+                        score (range <code>[-1, 1]</code>) becomes that review's polarity.
+                        Domain-specific overrides ("cozy", "homey", "convenient") are added
+                        to the lexicon.
+                    </p>
+                </div>
+
+                <div class="pipeline-step glass-card">
+                    <div class="pipeline-num">03</div>
+                    <h3><i class="fas fa-tags"></i> POS Tagging &amp; Noun-Phrase Mining</h3>
+                    <p>
+                        Each review is tokenized and POS-tagged. A custom regex
+                        chunker pulls out <code>&lt;Adjective&gt;&lt;Noun&gt;</code>
+                        phrases. Each noun phrase is re-scored with VADER, mapping
+                        the noun (the "feature") to its surrounding adjective and polarity.
+                    </p>
+                </div>
+
+                <div class="pipeline-step glass-card">
+                    <div class="pipeline-num">04</div>
+                    <h3><i class="fas fa-trophy"></i> Aggregation &amp; Ranking</h3>
+                    <p>
+                        Sentiment is averaged per <code>listing_id</code>; features
+                        are aggregated and ranked by mention frequency. Output goes
+                        to a CSV (rankings), a JSON (this dashboard), and Plotly
+                        HTML reports for interactive exploration.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tech-stack glass-card">
+                <h3><i class="fas fa-layer-group"></i> Tech Stack</h3>
+                <div class="tech-grid">
+                    <span class="tech-tag"><i class="fab fa-python"></i> Python 3.11</span>
+                    <span class="tech-tag">pandas</span>
+                    <span class="tech-tag">NumPy</span>
+                    <span class="tech-tag">NLTK / VADER</span>
+                    <span class="tech-tag">langdetect</span>
+                    <span class="tech-tag">Matplotlib</span>
+                    <span class="tech-tag">Seaborn</span>
+                    <span class="tech-tag">WordCloud</span>
+                    <span class="tech-tag">Plotly</span>
+                    <span class="tech-tag">Dash</span>
+                    <span class="tech-tag">GitHub Pages</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <p class="footer-title">Airbnb Sentiment Analysis</p>
+                <p class="footer-sub">
+                    Built by <a href="https://github.com/Shreeshail-sp" target="_blank" rel="noopener">Shreeshail Padadali</a>
+                    &middot; Data: <a href="http://insideairbnb.com/" target="_blank" rel="noopener">Inside Airbnb</a>
+                </p>
+            </div>
+            <div class="footer-links">
+                <a href="https://github.com/Shreeshail-sp/Air_BNB_Sentiment-_Ananlysis" target="_blank" rel="noopener" aria-label="GitHub">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/shreeshail-padadali/" target="_blank" rel="noopener" aria-label="LinkedIn">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                <a href="https://shreeshail-sp.github.io/Portfolio/" target="_blank" rel="noopener" aria-label="Portfolio">
+                    <i class="fas fa-globe"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <a href="#" class="back-to-top" id="backToTop" aria-label="Back to top">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

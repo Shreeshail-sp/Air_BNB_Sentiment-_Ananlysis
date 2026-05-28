@@ -1,13 +1,23 @@
-### requirements.txt for analyzer.py ###
-# Simply run pip install -r requirements.txt to install requirements
-pandas
-numpy
-nltk
-langdetect
-wordcloud
-matplotlib
-seaborn
-argparse
-emoji
-textblob
-plotly
+# Airbnb Sentiment Analysis — Python dependencies
+# Install with: pip install -r requirements.txt
+#
+# Versions are pinned to known-working ranges to keep the project
+# reproducible long-term while still allowing security patches.
+
+# Core data + analysis
+pandas>=2.0,<3.0
+numpy>=1.24,<2.0
+
+# NLP
+nltk>=3.8,<4.0
+langdetect>=1.0.9,<2.0
+emoji>=2.8,<3.0
+
+# Visualization
+matplotlib>=3.7,<4.0
+seaborn>=0.12,<1.0
+wordcloud>=1.9,<2.0
+plotly>=5.18,<6.0
+
+# Interactive dashboard (optional; only needed for `python visualize.py`)
+dash>=2.14,<3.0

@@ -1,0 +1,59 @@
+name: Deploy Dashboard to GitHub Pages
+
+# Deploys the static dashboard in `docs/` to GitHub Pages whenever
+# changes land on main. The Python pipeline does NOT run in CI — the
+# generated `docs/data/listings.json` is committed to the repo so the
+# site always has data to render. To regenerate the data, run
+# `python Analyze.py Data/reviews_chicago.csv 4` locally and commit
+# the updated `docs/data/listings.json` and `Results/*.html`.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Mirror interactive Plotly reports into docs/reports
+        run: |
+          mkdir -p docs/reports
+          if compgen -G "Results/*.html" > /dev/null; then
+            cp Results/*.html docs/reports/
+          fi
+          ls -la docs/reports/ || true
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
